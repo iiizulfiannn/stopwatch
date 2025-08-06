@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <ImageView
+        android:id="@+id/iv_background_oval"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:contentDescription="@string/background"
+        android:src="@drawable/oval_white_button"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:contentDescription="@string/background"
+        android:id="@+id/iv_button_oval_paused_resume"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/ic_paused"
+        app:layout_constraintBottom_toBottomOf="@id/iv_background_oval"
+        app:layout_constraintEnd_toEndOf="@id/iv_background_oval"
+        app:layout_constraintStart_toStartOf="@+id/iv_background_oval"
+        app:layout_constraintTop_toTopOf="@id/iv_background_oval" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

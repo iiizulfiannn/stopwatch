@@ -59,9 +59,68 @@
         android:layout_width="150dp"
         android:layout_height="50dp"
         android:layout_marginTop="50dp"
+        android:visibility="visible"
         app:layout_constraintEnd_toEndOf="@+id/iv_setting"
         app:layout_constraintStart_toStartOf="@+id/tv_title"
         app:layout_constraintTop_toBottomOf="@+id/pb_timer" />
+
+    <ImageView
+        android:id="@+id/iv_background_rectangle_button"
+        android:layout_width="match_parent"
+        android:layout_height="70dp"
+        android:layout_marginHorizontal="75dp"
+        android:layout_marginTop="70dp"
+        android:visibility="gone"
+        android:contentDescription="@string/background_rectangle_button"
+        android:src="@drawable/rectangle_rounded_background"
+        app:layout_constraintEnd_toEndOf="@+id/iv_setting"
+        app:layout_constraintStart_toStartOf="@id/tv_title"
+        app:layout_constraintTop_toBottomOf="@+id/pb_timer" />
+
+    <ImageView
+        android:id="@+id/iv_oval_button_background"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:contentDescription="@string/background_oval_button"
+        android:visibility="gone"
+        android:src="@drawable/oval_background_button"
+        app:layout_constraintBottom_toBottomOf="@+id/iv_background_rectangle_button"
+        app:layout_constraintEnd_toEndOf="@+id/iv_background_rectangle_button"
+        app:layout_constraintStart_toStartOf="@+id/iv_background_rectangle_button"
+        app:layout_constraintTop_toTopOf="@+id/iv_background_rectangle_button" />
+
+    <include
+        android:id="@+id/btn_paused_resume"
+        layout="@layout/item_button_paused_resume"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/iv_oval_button_background"
+        app:layout_constraintEnd_toEndOf="@+id/iv_oval_button_background"
+        app:layout_constraintStart_toStartOf="@id/iv_oval_button_background"
+        app:layout_constraintTop_toTopOf="@id/iv_oval_button_background" />
+
+    <include
+        android:id="@+id/btn_start_over"
+        layout="@layout/item_button_start_over_reset"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/iv_background_rectangle_button"
+        app:layout_constraintEnd_toStartOf="@id/iv_oval_button_background"
+        app:layout_constraintStart_toStartOf="@id/iv_background_rectangle_button"
+        app:layout_constraintTop_toTopOf="@id/iv_background_rectangle_button" />
+
+    <include
+        android:id="@+id/btn_reset"
+        layout="@layout/item_button_start_over_reset"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/iv_background_rectangle_button"
+        app:layout_constraintEnd_toEndOf="@id/iv_background_rectangle_button"
+        app:layout_constraintStart_toEndOf="@id/iv_oval_button_background"
+        app:layout_constraintTop_toTopOf="@id/iv_background_rectangle_button" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
