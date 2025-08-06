@@ -3,4 +3,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="main_background">#090A0A</color>
+    <color name="background_color_button">#303030</color>
+    <color name="outline_button">#FF4879</color>
 </resources>
