@@ -62,4 +62,14 @@ class MainActivity : AppCompatActivity() {
         val timeFormat = timerDecimalFormat.format(hours) + ":" + timerDecimalFormat.format(minutes) + ":" + timerDecimalFormat.format(seconds)
         timerText.text = timeFormat
     }
+
+    companion object {
+        const val ACTION_PAUSE_TIMER = "ACTION_PAUSE_TIMER"
+        const val ACTION_RESUME_TIMER = "ACTION_RESUME_TIMER"
+        const val ACTION_RESTART_TIMER = "ACTION_RESTART_TIMER"
+        const val ACTION_UPDATE_TIMER = "ACTION_UPDATE_TIMER"
+        const val ACTION_STOP_TIMER = "ACTION_STOP_TIMER"
+        const val MILLIS_TIMER_ELAPSE = "MILLIS_TIMER_ELAPSE"
+
+    }
 }
