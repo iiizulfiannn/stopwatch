@@ -20,7 +20,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun timeFormat(currentLeftSeconds: Int, timerText: TextView) {
+    private fun timerFormat(currentLeftSeconds: Int, timerText: TextView) {
         val timerDecimalFormat = DecimalFormat("00")
         val hours = currentLeftSeconds / 60 / 60
         val minutes = currentLeftSeconds / 60 % 60
