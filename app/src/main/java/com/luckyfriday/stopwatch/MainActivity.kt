@@ -1,22 +1,55 @@
 package com.luckyfriday.stopwatch
 
 import android.os.Bundle
+import android.view.View
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.luckyfriday.stopwatch.databinding.ActivityMainBinding
 import java.text.DecimalFormat
 
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var bindingMain: ActivityMainBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+        bindingMain = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(bindingMain.root)
+        manageButton(isReset = true)
+
+        bindingMain.btnStartOver.ivStartOverReset.setImageResource(R.drawable.ic_start_over)
+        bindingMain.btnReset.ivStartOverReset.setImageResource(R.drawable.ic_reset)
+        bindingMain.icButtonStart.root.apply {
+            setOnClickListener {
+                manageButton(isReset = false)
+            }
+        }
+        bindingMain.btnReset.root.apply {
+            setOnClickListener {
+                manageButton(isReset = true)
+            }
+        }
+    }
+
+    private fun manageButton(isReset: Boolean) {
+        if (isReset) {
+            bindingMain.icButtonStart.root.visibility = View.VISIBLE
+            bindingMain.btnPausedResume.root.visibility = View.GONE
+            bindingMain.btnStartOver.root.visibility = View.GONE
+            bindingMain.btnReset.root.visibility = View.GONE
+            bindingMain.ivOvalButtonBackground.visibility = View.GONE
+            bindingMain.ivBackgroundRectangleButton.visibility = View.GONE
+        } else {
+            bindingMain.icButtonStart.root.visibility = View.GONE
+            bindingMain.btnPausedResume.root.visibility = View.VISIBLE
+            bindingMain.btnStartOver.root.visibility = View.VISIBLE
+            bindingMain.btnReset.root.visibility = View.VISIBLE
+            bindingMain.ivOvalButtonBackground.visibility = View.VISIBLE
+            bindingMain.ivBackgroundRectangleButton.visibility = View.VISIBLE
         }
     }
 
