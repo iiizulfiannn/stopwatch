@@ -76,6 +76,37 @@ class MainActivity : AppCompatActivity() {
         registerReceiver(timerReceiver, filter)
     }
 
+    private fun startTimerService() {
+        val serviceIntent = Intent(this, TimerService::class.java)
+        startService(serviceIntent)
+    }
+
+    private fun pausedTimerService() {
+        val serviceIntent = Intent(this, TimerService::class.java)
+        serviceIntent.action = ACTION_PAUSE_TIMER
+        startService(serviceIntent)
+    }
+
+    private fun resumedTimerService() {
+        val serviceIntent = Intent(this, TimerService::class.java)
+        serviceIntent.action = ACTION_RESUME_TIMER
+        startService(serviceIntent)
+    }
+
+    private fun restartTimerService() {
+        val serviceIntent = Intent(this, TimerService::class.java)
+        serviceIntent.action = ACTION_RESTART_TIMER
+        startService(serviceIntent)
+    }
+
+    private fun stopTimerService() {
+        val serviceIntent = Intent(this, TimerService::class.java)
+        serviceIntent.action = ACTION_STOP_TIMER
+        startService(serviceIntent)
+    }
+
+
+
     private fun manageButton(isReset: Boolean) {
         if (isReset) {
             bindingMain.icButtonStart.root.visibility = View.VISIBLE
