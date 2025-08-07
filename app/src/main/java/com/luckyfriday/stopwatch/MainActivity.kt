@@ -1,12 +1,16 @@
 package com.luckyfriday.stopwatch
 
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -37,12 +41,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         bindingMain = ActivityMainBinding.inflate(layoutInflater)
         setContentView(bindingMain.root)
-        manageButton(isReset = true)
+        if (intent.getBooleanExtra("fromNotification", false)) {
+            manageButton(isReset = false)
+        } else {
+            manageButton(isReset = true)
+        }
+        val filter = IntentFilter(ACTION_UPDATE_TIMER)
+        registerReceiver(timerReceiver, filter, RECEIVER_EXPORTED)
 
         bindingMain.btnStartOver.ivStartOverReset.setImageResource(R.drawable.ic_start_over)
         bindingMain.btnReset.ivStartOverReset.setImageResource(R.drawable.ic_reset)
@@ -56,6 +67,13 @@ class MainActivity : AppCompatActivity() {
                 manageButton(isReset = true)
             }
         }
+    }
+
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    override fun onResume() {
+        super.onResume()
+        val filter = IntentFilter(ACTION_UPDATE_TIMER)
+        registerReceiver(timerReceiver, filter)
     }
 
     private fun manageButton(isReset: Boolean) {
