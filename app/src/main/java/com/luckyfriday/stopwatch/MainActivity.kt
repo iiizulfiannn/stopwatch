@@ -1,5 +1,8 @@
 package com.luckyfriday.stopwatch
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -13,6 +16,26 @@ import java.text.DecimalFormat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var bindingMain: ActivityMainBinding
+    private var timerCountingUp: CountingUp? = null
+    private var secondsLeft = 0
+
+    private val timerReceiver = object : BroadcastReceiver() {
+        override fun onReceive(p0: Context?, p1: Intent?) {
+            if (intent?.action == ACTION_UPDATE_TIMER) {
+                if (timerCountingUp == null) {
+                    timerCountingUp = CountingUp(Long.MAX_VALUE, 1000)
+                    timerCountingUp?.startTimer()
+                }
+                val millisElapsed = intent.getLongExtra(MILLIS_TIMER_ELAPSE, 0)
+                val seconds = (millisElapsed / 1000.0F).toInt()
+                if (seconds != secondsLeft) {
+                    secondsLeft = seconds
+                    timerFormat(seconds, bindingMain.tvTimer)
+                }
+
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

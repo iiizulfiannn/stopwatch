@@ -38,7 +38,7 @@ class TimerService : Service() {
             ACTION_RESTART_TIMER -> timerCountingUp?.startOverTimer()
             ACTION_STOP_TIMER -> {
                 timerCountingUp?.stopTimer()
-                stopForeground(NOTIFICATION_ID)
+                stopForeground(STOP_FOREGROUND_REMOVE)
             }
 
             else -> {
