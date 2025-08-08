@@ -6,6 +6,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.ShapeDrawable
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -13,8 +17,10 @@ import android.view.View
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.luckyfriday.stopwatch.databinding.ActivityMainBinding
 import java.text.DecimalFormat
+import java.util.Random
 
 class MainActivity : AppCompatActivity() {
 
@@ -27,19 +33,50 @@ class MainActivity : AppCompatActivity() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == ACTION_UPDATE_TIMER) {
                 if (timerCountingUp == null) {
-                    3636
                     timerCountingUp = CountingUp(Long.MAX_VALUE, 1000)
                     timerCountingUp?.startTimer()
                 }
                 val millisElapsed = intent.getLongExtra(MILLIS_TIMER_ELAPSE, 0)
                 val seconds = (millisElapsed / 1000.0f).toInt()
-
                 if (seconds != secondsLeft) {
                     secondsLeft = seconds
                     timerFormat(secondsLeft, bindingMain.tvTimer)
                 }
+                bindingMain.pbTimer.apply {
+                    max = 60000
+                    val currentProgress = (millisElapsed % bindingMain.pbTimer.max).toInt()
+                    progress = currentProgress
+
+                    if (currentProgress == 59000) {
+                        val layerDrawable = context?.let {
+                            ContextCompat.getDrawable(
+                                it,
+                                R.drawable.time_progress_achieved
+                            )
+                        } as LayerDrawable
+                        val drawable = layerDrawable.getDrawable(0)
+                        if (drawable is ShapeDrawable) {
+                            val randomColor = generateRandomColor()
+                            drawable.paint.color = randomColor
+                        } else if (drawable is GradientDrawable) {
+                            val randomColor = generateRandomColor()
+                            drawable.setColor(randomColor)
+                        }
+                        bindingMain.pbTimer.progressDrawable = layerDrawable
+                    }
+                }
             }
         }
+    }
+
+    private fun generateRandomColor(): Int {
+        val randomColor = Random()
+        return Color.argb(
+            255,
+            randomColor.nextInt(256),
+            randomColor.nextInt(256),
+            randomColor.nextInt(256)
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +98,10 @@ class MainActivity : AppCompatActivity() {
                 stopTimerService()
                 isPaused = false
                 timerFormat(0, bindingMain.tvTimer)
+                bindingMain.pbTimer.apply {
+                    progressDrawable = ContextCompat.getDrawable(context, R.drawable.time_progress)
+                    progress = 0
+                }
             }
         }
         bindingMain.btnStartOver.root.apply {
