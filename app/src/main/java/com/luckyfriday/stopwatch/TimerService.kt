@@ -1,16 +1,15 @@
 package com.luckyfriday.stopwatch
 
-import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
-import android.os.Build
 import android.os.IBinder
-import androidx.annotation.RequiresApi
+import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.luckyfriday.stopwatch.MainActivity.Companion.ACTION_PAUSE_TIMER
 import com.luckyfriday.stopwatch.MainActivity.Companion.ACTION_RESTART_TIMER
 import com.luckyfriday.stopwatch.MainActivity.Companion.ACTION_RESUME_TIMER
@@ -28,8 +27,6 @@ class TimerService : Service() {
         return null
     }
 
-    @SuppressLint("ForegroundServiceType")
-    @RequiresApi(Build.VERSION_CODES.O)
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         notificationManager = getSystemService(NotificationManager::class.java)
         when (intent?.action) {
@@ -38,7 +35,7 @@ class TimerService : Service() {
             ACTION_RESTART_TIMER -> timerCountingUp?.startOverTimer()
             ACTION_STOP_TIMER -> {
                 timerCountingUp?.stopTimer()
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopForeground(NOTIFICATION_ID)
             }
 
             else -> {
@@ -47,10 +44,12 @@ class TimerService : Service() {
                 timerCountingUp = CountingUp(Long.MAX_VALUE, 1000)
                 timerCountingUp?.onTick = { millisElapsed ->
                     val time = timerFormat(millisElapsed)
+                    val intent = Intent(ACTION_UPDATE_TIMER)
+                    intent.putExtra(MILLIS_TIMER_ELAPSE, millisElapsed)
+                    LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
                     updateNotification(time)
-                    sendBroadcast(Intent(ACTION_UPDATE_TIMER).putExtra(MILLIS_TIMER_ELAPSE, millisElapsed))
-                    timerCountingUp?.startTimer()
                 }
+                timerCountingUp?.startTimer()
             }
         }
         return START_NOT_STICKY
@@ -83,7 +82,6 @@ class TimerService : Service() {
             .build()
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     private fun createNotificationChannel() {
         val serviceChannel = NotificationChannel(
             CHANNEL_ID,
@@ -96,13 +94,13 @@ class TimerService : Service() {
     private fun timerFormat(currentLeftMillis: Long): String {
         val timerDecimalFormat = DecimalFormat("00")
         val totalTime = currentLeftMillis / 1000
-        val hours = totalTime / 60 / 60
-        val minutes = totalTime / 60 % 60
+        val hours = totalTime / 3600
+        val minutes = (totalTime % 3600) / 60
         val seconds = totalTime % 60
 
-        return timerDecimalFormat.format(hours) + ":" + timerDecimalFormat.format(minutes) + ":" + timerDecimalFormat.format(
-            seconds
-        )
+        return "${timerDecimalFormat.format(hours)}:${timerDecimalFormat.format(minutes)}:${
+            timerDecimalFormat.format(seconds)
+        }"
 
     }
 

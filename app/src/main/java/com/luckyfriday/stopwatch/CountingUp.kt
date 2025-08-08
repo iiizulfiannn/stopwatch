@@ -7,22 +7,21 @@ class CountingUp(
     private val countUpInterval: Long
 ) {
     private var millisElapsed = 0L
-    var onTick: ((millisElapsed: Long) -> Unit)? = null
-    var onFinished: (() -> Unit)? = null
     private var timer = InternalTimer(this, countUpInterval)
     private var isRunning = false
+    var onTick: ((millisElapsed: Long) -> Unit)? = null
+    var onFinish: (() -> Unit)? = null
 
     private inner class InternalTimer(
         private val parent: CountingUp,
         countUpInterval: Long
     ) : CountDownTimer(millisInFuture, countUpInterval) {
-        override fun onFinish() {
+        override fun onTick(p0: Long) {
             parent.millisElapsed += countUpInterval
             parent.onTick?.invoke(parent.millisElapsed)
         }
-
-        override fun onTick(p0: Long) {
-            parent.onFinished?.invoke()
+        override fun onFinish() {
+            parent.onFinish?.invoke()
         }
     }
 

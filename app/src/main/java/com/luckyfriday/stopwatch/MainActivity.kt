@@ -7,13 +7,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.luckyfriday.stopwatch.databinding.ActivityMainBinding
 import java.text.DecimalFormat
 
@@ -22,58 +20,91 @@ class MainActivity : AppCompatActivity() {
     private lateinit var bindingMain: ActivityMainBinding
     private var timerCountingUp: CountingUp? = null
     private var secondsLeft = 0
+    private var isPaused = false
 
     private val timerReceiver = object : BroadcastReceiver() {
-        override fun onReceive(p0: Context?, p1: Intent?) {
+        override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == ACTION_UPDATE_TIMER) {
                 if (timerCountingUp == null) {
+                    3636
                     timerCountingUp = CountingUp(Long.MAX_VALUE, 1000)
                     timerCountingUp?.startTimer()
                 }
                 val millisElapsed = intent.getLongExtra(MILLIS_TIMER_ELAPSE, 0)
-                val seconds = (millisElapsed / 1000.0F).toInt()
+                val seconds = (millisElapsed / 1000.0f).toInt()
+
                 if (seconds != secondsLeft) {
                     secondsLeft = seconds
-                    timerFormat(seconds, bindingMain.tvTimer)
+                    timerFormat(secondsLeft, bindingMain.tvTimer)
                 }
-
             }
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         bindingMain = ActivityMainBinding.inflate(layoutInflater)
         setContentView(bindingMain.root)
-        if (intent.getBooleanExtra("fromNotification", false)) {
-            manageButton(isReset = false)
-        } else {
-            manageButton(isReset = true)
-        }
-        val filter = IntentFilter(ACTION_UPDATE_TIMER)
-        registerReceiver(timerReceiver, filter, RECEIVER_EXPORTED)
-
         bindingMain.btnStartOver.ivStartOverReset.setImageResource(R.drawable.ic_start_over)
         bindingMain.btnReset.ivStartOverReset.setImageResource(R.drawable.ic_reset)
         bindingMain.icButtonStart.root.apply {
             setOnClickListener {
                 manageButton(isReset = false)
+                startTimerService()
             }
         }
         bindingMain.btnReset.root.apply {
             setOnClickListener {
                 manageButton(isReset = true)
+                stopTimerService()
+                isPaused = false
+                timerFormat(0, bindingMain.tvTimer)
             }
         }
+        bindingMain.btnStartOver.root.apply {
+            setOnClickListener {
+                restartTimerService()
+                isPaused = false
+            }
+        }
+        bindingMain.btnPausedResume.root.apply {
+            setOnClickListener {
+                if (isPaused) {
+                    resumedTimerService()
+                    isPaused = false
+                    bindingMain.btnPausedResume.ivButtonOvalPausedResume.setImageResource(R.drawable.ic_paused)
+                } else {
+                    pausedTimerService()
+                    isPaused = true
+                    bindingMain.btnPausedResume.ivButtonOvalPausedResume.setImageResource(R.drawable.ic_resume)
+                }
+            }
+        }
+
+        if (intent.getBooleanExtra("fromNotification", false)) {
+            manageButton(isReset = false)
+        } else {
+            manageButton(isReset = true)
+        }
+
+        val filter = IntentFilter(ACTION_UPDATE_TIMER)
+        registerReceiver(timerReceiver, filter, RECEIVER_NOT_EXPORTED)
+
+
     }
 
-    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     override fun onResume() {
         super.onResume()
         val filter = IntentFilter(ACTION_UPDATE_TIMER)
-        registerReceiver(timerReceiver, filter)
+
+        registerReceiver(timerReceiver, filter, RECEIVER_NOT_EXPORTED)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.e("MainActivity_Lifecycle", "onPause CALLED")
+        // ... unregistrasi receiver
     }
 
     private fun startTimerService() {
@@ -105,8 +136,6 @@ class MainActivity : AppCompatActivity() {
         startService(serviceIntent)
     }
 
-
-
     private fun manageButton(isReset: Boolean) {
         if (isReset) {
             bindingMain.icButtonStart.root.visibility = View.VISIBLE
@@ -127,11 +156,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun timerFormat(currentLeftSeconds: Int, timerText: TextView) {
         val timerDecimalFormat = DecimalFormat("00")
-        val hours = currentLeftSeconds / 60 / 60
-        val minutes = currentLeftSeconds / 60 % 60
+        val hours = currentLeftSeconds / 3600
+        val minutes = (currentLeftSeconds % 3600) / 60
         val seconds = currentLeftSeconds % 60
 
-        val timeFormat = timerDecimalFormat.format(hours) + ":" + timerDecimalFormat.format(minutes) + ":" + timerDecimalFormat.format(seconds)
+        val timeFormat =
+            timerDecimalFormat.format(hours) + ":" + timerDecimalFormat.format(minutes) + ":" + timerDecimalFormat.format(
+                seconds
+            )
         timerText.text = timeFormat
     }
 
@@ -139,7 +171,7 @@ class MainActivity : AppCompatActivity() {
         const val ACTION_PAUSE_TIMER = "ACTION_PAUSE_TIMER"
         const val ACTION_RESUME_TIMER = "ACTION_RESUME_TIMER"
         const val ACTION_RESTART_TIMER = "ACTION_RESTART_TIMER"
-        const val ACTION_UPDATE_TIMER = "ACTION_UPDATE_TIMER"
+        const val ACTION_UPDATE_TIMER = "com.luckyfriday.stopwatch.ACTION_UPDATE_TIMER"
         const val ACTION_STOP_TIMER = "ACTION_STOP_TIMER"
         const val MILLIS_TIMER_ELAPSE = "MILLIS_TIMER_ELAPSE"
 
