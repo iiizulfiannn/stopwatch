@@ -1,6 +1,7 @@
 package com.luckyfriday.stopwatch
 
 import android.annotation.SuppressLint
+import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -90,8 +91,6 @@ class MainActivity : AppCompatActivity() {
 
         val filter = IntentFilter(ACTION_UPDATE_TIMER)
         registerReceiver(timerReceiver, filter, RECEIVER_NOT_EXPORTED)
-
-
     }
 
     override fun onResume() {
@@ -101,10 +100,15 @@ class MainActivity : AppCompatActivity() {
         registerReceiver(timerReceiver, filter, RECEIVER_NOT_EXPORTED)
     }
 
-    override fun onPause() {
-        super.onPause()
-        Log.e("MainActivity_Lifecycle", "onPause CALLED")
-        // ... unregistrasi receiver
+    override fun onDestroy() {
+        super.onDestroy()
+        unregisterReceiver(timerReceiver)
+
+        val notificationManager = getSystemService(NotificationManager::class.java)
+        notificationManager.cancel(TimerService.NOTIFICATION_ID)
+
+        val serviceIntent = Intent(this, TimerService::class.java)
+        stopService(serviceIntent)
     }
 
     private fun startTimerService() {
